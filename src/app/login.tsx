@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Button, Input, Text, XStack, YStack } from 'tamagui';
@@ -12,8 +12,9 @@ export default function LoginScreen() {
   const { setSessionUser, colors } = useAuth();
   const loginMutation = useLoginMutation();
 
-  const [email, setEmail] = useState('sinhvien@gmail.com');
-  const [password, setPassword] = useState('123456');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleLogin = async () => {
@@ -142,60 +143,44 @@ export default function LoginScreen() {
                   <Text fontWeight="700" fontSize={13} color={colors.textPrimary}>
                     Mật khẩu
                   </Text>
-                  <Input
-                    size="lg"
-                    placeholder="Nhập mật khẩu"
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                    backgroundColor={colors.inputBg}
-                    color={colors.textPrimary}
-                    borderColor={colors.borderColor}
-                    borderRadius={10}
-                  />
+                  <XStack position="relative" alignItems="center">
+                    <Input
+                      flex={1}
+                      size="lg"
+                      placeholder="Nhập mật khẩu"
+                      value={password}
+                      onChangeText={setPassword}
+                      secureTextEntry={!showPassword}
+                      type={showPassword ? 'text' : 'password'}
+                      paddingRight={44}
+                      backgroundColor={colors.inputBg}
+                      color={colors.textPrimary}
+                      borderColor={colors.borderColor}
+                      borderRadius={10}
+                    />
+                    <Pressable
+                      onPress={() => setShowPassword((prev) => !prev)}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'
+                      }
+                      style={{
+                        position: 'absolute',
+                        right: 12,
+                        height: '100%',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Ionicons
+                        name={showPassword ? 'eye-outline' : 'eye-off-outline'}
+                        size={20}
+                        color={colors.textSecondary}
+                      />
+                    </Pressable>
+                  </XStack>
                 </YStack>
-              </YStack>
-
-              {/* Nút chọn nhanh tài khoản mẫu */}
-              <YStack
-                backgroundColor={colors.goldBadgeBg}
-                borderWidth={1}
-                borderColor={colors.reviewCardBorder}
-                padding={12}
-                borderRadius={12}
-                gap={8}
-              >
-                <Text fontSize={12} fontWeight="800" color={colors.goldBadgeText}>
-                  ⚡ Điền nhanh tài khoản Demo:
-                </Text>
-                <XStack gap={8} flexWrap="wrap">
-                  <Button
-                    size="sm"
-                    backgroundColor={BRAND_COLORS.navy}
-                    borderRadius={8}
-                    onPress={() => {
-                      setEmail('sinhvien@gmail.com');
-                      setPassword('123456');
-                    }}
-                  >
-                    <Text fontSize={12} fontWeight="700" color={BRAND_COLORS.gold}>
-                      Nguyễn Văn A (Đã học 8/20 từ)
-                    </Text>
-                  </Button>
-                  <Button
-                    size="sm"
-                    backgroundColor={BRAND_COLORS.crimson}
-                    borderRadius={8}
-                    onPress={() => {
-                      setEmail('test@gmail.com');
-                      setPassword('123456');
-                    }}
-                  >
-                    <Text fontSize={12} fontWeight="700" color={BRAND_COLORS.white}>
-                      Trần Thị B (Đã học 5/15 từ)
-                    </Text>
-                  </Button>
-                </XStack>
               </YStack>
 
               {/* Nút Đăng nhập */}

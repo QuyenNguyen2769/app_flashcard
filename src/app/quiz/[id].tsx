@@ -204,7 +204,7 @@ export default function QuizScreen() {
         <YStack flex={1} padding={20} gap={18} maxWidth={880} width="100%" alignSelf="center">
           {header}
           <XStack flexDirection={isWide ? 'row' : 'column'} gap={16} alignItems="stretch">
-            <YStack flex={1} padding={20} borderRadius={18} backgroundColor={colors.cardBg} borderWidth={1} borderColor={colors.borderColor} gap={16}>
+            <YStack flex={isWide ? 1 : undefined} width={isWide ? undefined : '100%'} padding={20} borderRadius={18} backgroundColor={colors.cardBg} borderWidth={1} borderColor={colors.borderColor} gap={16}>
               <Text fontSize={19} fontWeight="800" color={colors.textPrimary}>Thiết lập bài kiểm tra</Text>
               <Text color={colors.textSecondary}>Chọn hình thức câu hỏi</Text>
               <XStack gap={10} flexWrap="wrap">
@@ -222,7 +222,7 @@ export default function QuizScreen() {
                 <Text color="white" fontWeight="800">Bắt đầu</Text>
               </Button>
             </YStack>
-            <YStack flex={1} padding={20} borderRadius={18} backgroundColor={colors.subtleBg} gap={8} justifyContent="center">
+            <YStack flex={isWide ? 1 : undefined} width={isWide ? undefined : '100%'} padding={20} borderRadius={18} backgroundColor={colors.subtleBg} gap={8} justifyContent="center">
               <Text fontSize={16} fontWeight="800" color={colors.textPrimary}>Bộ từ có {deck.cards.length} thẻ</Text>
               <Text color={colors.textSecondary}>Điểm hiện tại: {score}</Text>
               <Text color={colors.textSecondary}>Chế độ trắc nghiệm cần tối thiểu 4 nghĩa phân biệt.</Text>

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Button, Input, Text, XStack, YStack } from 'tamagui';
@@ -16,6 +16,8 @@ export default function RegisterScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleRegister = async () => {
@@ -181,34 +183,92 @@ export default function RegisterScreen() {
                   <Text fontWeight="700" fontSize={13} color={colors.textPrimary}>
                     Mật khẩu (tối thiểu 6 ký tự)
                   </Text>
-                  <Input
-                    size="lg"
-                    placeholder="Nhập mật khẩu"
-                    value={password}
-                    onChangeText={setPassword}
-                    secureTextEntry
-                    backgroundColor={colors.inputBg}
-                    color={colors.textPrimary}
-                    borderColor={colors.borderColor}
-                    borderRadius={10}
-                  />
+                  <XStack position="relative" alignItems="center">
+                    <Input
+                      flex={1}
+                      size="lg"
+                      placeholder="Nhập mật khẩu"
+                      value={password}
+                      onChangeText={setPassword}
+                      secureTextEntry={!showPassword}
+                      type={showPassword ? 'text' : 'password'}
+                      paddingRight={44}
+                      backgroundColor={colors.inputBg}
+                      color={colors.textPrimary}
+                      borderColor={colors.borderColor}
+                      borderRadius={10}
+                    />
+                    <Pressable
+                      onPress={() => setShowPassword((prev) => !prev)}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'
+                      }
+                      style={{
+                        position: 'absolute',
+                        right: 12,
+                        height: '100%',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Ionicons
+                        name={showPassword ? 'eye-outline' : 'eye-off-outline'}
+                        size={20}
+                        color={colors.textSecondary}
+                      />
+                    </Pressable>
+                  </XStack>
                 </YStack>
 
                 <YStack gap={6}>
                   <Text fontWeight="700" fontSize={13} color={colors.textPrimary}>
                     Xác nhận mật khẩu
                   </Text>
-                  <Input
-                    size="lg"
-                    placeholder="Nhập lại mật khẩu"
-                    value={confirmPassword}
-                    onChangeText={setConfirmPassword}
-                    secureTextEntry
-                    backgroundColor={colors.inputBg}
-                    color={colors.textPrimary}
-                    borderColor={colors.borderColor}
-                    borderRadius={10}
-                  />
+                  <XStack position="relative" alignItems="center">
+                    <Input
+                      flex={1}
+                      size="lg"
+                      placeholder="Nhập lại mật khẩu"
+                      value={confirmPassword}
+                      onChangeText={setConfirmPassword}
+                      secureTextEntry={!showConfirmPassword}
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      paddingRight={44}
+                      backgroundColor={colors.inputBg}
+                      color={colors.textPrimary}
+                      borderColor={colors.borderColor}
+                      borderRadius={10}
+                    />
+                    <Pressable
+                      onPress={() => setShowConfirmPassword((prev) => !prev)}
+                      hitSlop={8}
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        showConfirmPassword
+                          ? 'Ẩn mật khẩu xác nhận'
+                          : 'Hiện mật khẩu xác nhận'
+                      }
+                      style={{
+                        position: 'absolute',
+                        right: 12,
+                        height: '100%',
+                        justifyContent: 'center',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Ionicons
+                        name={
+                          showConfirmPassword
+                            ? 'eye-outline'
+                            : 'eye-off-outline'
+                        }
+                        size={20}
+                        color={colors.textSecondary}
+                      />
+                    </Pressable>
+                  </XStack>
                 </YStack>
               </YStack>
 

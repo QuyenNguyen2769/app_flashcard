@@ -3,8 +3,8 @@ import { router } from 'expo-router';
 import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  Alert,
-  Platform,
+  Modal,
+  Pressable,
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
@@ -30,6 +30,7 @@ export default function SettingsScreen() {
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
 
   useEffect(() => {
     setName(user?.name ?? '');
@@ -71,6 +72,7 @@ export default function SettingsScreen() {
   const performLogout = async () => {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
+    setShowLogoutModal(false);
     try {
       await logout();
       router.replace('/login');
@@ -82,24 +84,7 @@ export default function SettingsScreen() {
 
   const confirmLogout = () => {
     if (isLoggingOut) return;
-    const title = 'Đăng xuất';
-    const message = 'Bạn có chắc chắn muốn đăng xuất khỏi tài khoản?';
-
-    if (Platform.OS === 'web') {
-      if (window.confirm(`${title}\n\n${message}`)) {
-        void performLogout();
-      }
-      return;
-    }
-
-    Alert.alert(title, message, [
-      { text: 'Ở lại', style: 'cancel' },
-      {
-        text: 'Đăng xuất',
-        style: 'destructive',
-        onPress: () => void performLogout(),
-      },
-    ]);
+    setShowLogoutModal(true);
   };
 
   return (
@@ -121,7 +106,7 @@ export default function SettingsScreen() {
           </XStack>
 
           <XStack flexDirection={isWide ? 'row' : 'column'} gap={16} alignItems="stretch">
-            <YStack flex={1} padding={20} borderRadius={18} backgroundColor={colors.cardBg} borderWidth={1} borderColor={colors.borderColor} gap={14}>
+            <YStack flex={isWide ? 1 : undefined} width={isWide ? undefined : '100%'} padding={20} borderRadius={18} backgroundColor={colors.cardBg} borderWidth={1} borderColor={colors.borderColor} gap={14}>
               <XStack alignItems="center" gap={14}>
                 <YStack width={58} height={58} borderRadius={29} backgroundColor={BRAND_COLORS.navy} borderWidth={2} borderColor={BRAND_COLORS.gold} alignItems="center" justifyContent="center">
                   <Ionicons name="person" size={28} color={BRAND_COLORS.gold} />
@@ -153,7 +138,7 @@ export default function SettingsScreen() {
               </Button>
             </YStack>
 
-            <YStack flex={1} padding={20} borderRadius={18} backgroundColor={colors.cardBg} borderWidth={1} borderColor={colors.borderColor} gap={16}>
+            <YStack flex={isWide ? 1 : undefined} width={isWide ? undefined : '100%'} padding={20} borderRadius={18} backgroundColor={colors.cardBg} borderWidth={1} borderColor={colors.borderColor} gap={16}>
               <Text fontSize={17} fontWeight="800" color={colors.textPrimary}>Giao diện</Text>
               <XStack alignItems="center" justifyContent="space-between" gap={12}>
                 <XStack alignItems="center" gap={10}>
@@ -194,6 +179,91 @@ export default function SettingsScreen() {
           </XStack>
         </YStack>
       </ScrollView>
+
+      <Modal
+        visible={showLogoutModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowLogoutModal(false)}
+      >
+        <Pressable
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(1, 1, 1, 0.6)',
+            justifyContent: 'center',
+            alignItems: 'center',
+            padding: 20,
+          }}
+          onPress={() => setShowLogoutModal(false)}
+        >
+          <Pressable
+            onPress={(e) => e.stopPropagation()}
+            style={{ width: '100%', maxWidth: 380 }}
+          >
+            <YStack
+              padding={22}
+              borderRadius={20}
+              backgroundColor={colors.cardBg}
+              borderWidth={1.5}
+              borderColor={colors.borderColor}
+              gap={14}
+            >
+              <XStack alignItems="center" justifyContent="space-between">
+                <XStack alignItems="center" gap={10}>
+                  <YStack
+                    width={38}
+                    height={38}
+                    borderRadius={12}
+                    backgroundColor={BRAND_COLORS.navy}
+                    borderWidth={1.5}
+                    borderColor={BRAND_COLORS.gold}
+                    alignItems="center"
+                    justifyContent="center"
+                  >
+                    <Ionicons name="flash" size={18} color={BRAND_COLORS.gold} />
+                  </YStack>
+                  <YStack>
+                    <Text fontSize={13} fontWeight="800" color={BRAND_COLORS.goldDark}>
+                      Flashcard AI
+                    </Text>
+                    <Text fontSize={18} fontWeight="900" color={colors.textPrimary}>
+                      Đăng xuất
+                    </Text>
+                  </YStack>
+                </XStack>
+              </XStack>
+
+              <Text fontSize={14} color={colors.textSecondary}>
+                Bạn có chắc chắn muốn đăng xuất khỏi tài khoản?
+              </Text>
+
+              <XStack gap={10} justifyContent="flex-end" marginTop={4}>
+                <Button
+                  size="md"
+                  backgroundColor={colors.subtleBg}
+                  borderWidth={1}
+                  borderColor={colors.borderColor}
+                  onPress={() => setShowLogoutModal(false)}
+                >
+                  <Text fontWeight="700" color={colors.textPrimary}>
+                    Ở lại
+                  </Text>
+                </Button>
+                <Button
+                  size="md"
+                  backgroundColor={BRAND_COLORS.crimson}
+                  onPress={() => void performLogout()}
+                >
+                  <Ionicons name="log-out-outline" size={16} color="white" />
+                  <Text fontWeight="800" color="white" marginLeft={6}>
+                    Đăng xuất
+                  </Text>
+                </Button>
+              </XStack>
+            </YStack>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }

@@ -20,7 +20,6 @@ import {
   updateDeckApi,
   updateUserProfileApi,
 } from '@/services/api';
-import { isCardDueForReview } from '@/services/spacedRepetition';
 import { Deck, ReviewCardWithDeck } from '@/types/flashcard';
 
 export const QUERY_KEYS = {
@@ -36,9 +35,8 @@ function applyUserProgressToDeck(deck: Deck, learnedCardIds: string[]): Deck {
   return {
     ...deck,
     cards: (deck.cards || []).map((card) => {
-      // Nếu có trong learnedSet thì coi như learned
-      const isLearned = learnedSet.has(card.id) || Boolean(card.isLearned);
-      const needReview = isCardDueForReview({ ...card, isLearned });
+      const isLearned = learnedSet.has(card.id);
+      const needReview = !isLearned;
       return {
         ...card,
         isLearned,

@@ -117,7 +117,7 @@ export default function AICreateScreen() {
           </XStack>
 
           <XStack flexDirection={isWide ? 'row' : 'column'} gap={16} alignItems="stretch">
-            <YStack flex={1} padding={18} borderRadius={18} borderWidth={1} borderColor={colors.borderColor} backgroundColor={colors.cardBg} gap={12}>
+            <YStack flex={isWide ? 1 : undefined} width={isWide ? undefined : '100%'} padding={18} borderRadius={18} borderWidth={1} borderColor={colors.borderColor} backgroundColor={colors.cardBg} gap={12}>
               <Text fontSize={16} fontWeight="800" color={colors.textPrimary}>Yêu cầu tạo từ vựng</Text>
               <Text color={colors.textSecondary}>Chủ đề</Text>
               <Input value={topic} onChangeText={setTopic} placeholder="Ví dụ: du lịch, công nghệ, môi trường..." backgroundColor={colors.inputBg} color={colors.textPrimary} borderColor={colors.borderColor} />
