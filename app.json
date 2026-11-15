@@ -8,9 +8,11 @@
     "scheme": "appflashcard",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.quyennguyen2769.appflashcard"
     },
     "android": {
+      "package": "com.quyennguyen2769.appflashcard",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -37,6 +39,16 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "c8b866d4-34e6-4c49-8a05-914a7cbdd490"
+      }
     }
   }
 }
