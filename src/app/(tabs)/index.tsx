@@ -20,8 +20,11 @@ import { BRAND_COLORS, useAuth } from '@/context/AuthContext';
 import {
   computeStudyOverview,
   useDecksQuery,
+  useProgressQuery,
   useToggleCardLearnedMutation,
 } from '@/hooks/useFlashcardQueries';
+import { ProgressEntry } from '@/types/flashcard';
+import { calculateStreak } from '@/utils/streak';
 
 // ============================================================================
 // MÀN HÌNH 4: TRANG CHỦ (TIẾN ĐỘ HÔM NAY & TỪ CẦN ÔN)
@@ -37,7 +40,20 @@ export default function HomeScreen() {
     refetch,
     isRefetching,
   } = useDecksQuery();
+  const progressQuery = useProgressQuery(user?.id);
   const toggleLearnedMutation = useToggleCardLearnedMutation();
+
+  const progress: ProgressEntry[] =
+    progressQuery.data?.map((entry) => ({
+      date: entry.date,
+      studiedCount: entry.cardsStudied,
+      correct: entry.correct,
+      wrong: entry.wrong,
+      quizScore: entry.quizScore ?? 0,
+    })) ??
+    user?.progressHistory ??
+    [];
+  const streak = calculateStreak(progress, new Date());
 
   const overview = computeStudyOverview(decks);
 
@@ -69,6 +85,7 @@ export default function HomeScreen() {
             refreshing={isRefetching}
             onRefresh={() => {
               refetch();
+              progressQuery.refetch();
             }}
           />
         }
@@ -104,7 +121,7 @@ export default function HomeScreen() {
                   color={BRAND_COLORS.obsidian}
                   fontSize={14}
                 >
-                  {user?.streak || 1} ngày
+                  {streak} ngày
                 </Text>
               </XStack>
 

@@ -124,12 +124,27 @@ export function useRegisterMutation() {
 // 6. Mutation đánh dấu Đã thuộc / Cần ôn cho 1 thẻ từ
 export function useToggleCardLearnedMutation() {
   const queryClient = useQueryClient();
-  const { toggleUserCardLearned } = useAuth();
+  const { user, learnedCardIds, toggleUserCardLearned, setSessionUser } = useAuth();
 
   return useMutation({
     mutationFn: async (params: { deckId: string; cardId: string }) => {
+      const wasAlreadyLearned = learnedCardIds.includes(params.cardId);
       await toggleUserCardLearned(params.cardId);
-      return toggleCardLearnedApi(params);
+      const updatedDeck = await toggleCardLearnedApi(params);
+
+      if (!wasAlreadyLearned && user?.id) {
+        try {
+          const updatedUser = await recordStudyProgressApi({
+            userId: user.id,
+            isCorrect: true,
+          });
+          await setSessionUser(updatedUser);
+        } catch {
+          // Bỏ qua lỗi mạng phụ khi ghi tiến độ ngày
+        }
+      }
+
+      return updatedDeck;
     },
     onSuccess: (updatedDeck) => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.decks });
@@ -137,6 +152,10 @@ export function useToggleCardLearnedMutation() {
         QUERY_KEYS.deckDetail(updatedDeck.id),
         updatedDeck
       );
+      if (user?.id) {
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.progress(user.id) });
+      }
     },
   });
 }
@@ -239,6 +258,7 @@ export function useDeleteDeckMutation() {
 // 13. Mutation lưu kết quả Quiz vào User history
 export function useRecordQuizMutation() {
   const queryClient = useQueryClient();
+  const { setSessionUser } = useAuth();
   return useMutation({
     mutationFn: (params: {
       userId: string;
@@ -247,7 +267,8 @@ export function useRecordQuizMutation() {
       correctCount?: number;
       wrongCount?: number;
     }) => recordQuizResultApi(params),
-    onSuccess: (_, params) => {
+    onSuccess: async (updatedUser, params) => {
+      await setSessionUser(updatedUser);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.progress(params.userId) });
     },
@@ -256,10 +277,12 @@ export function useRecordQuizMutation() {
 
 export function useRecordStudyProgressMutation() {
   const queryClient = useQueryClient();
+  const { setSessionUser } = useAuth();
   return useMutation({
     mutationFn: (params: { userId: string; isCorrect: boolean }) =>
       recordStudyProgressApi(params),
-    onSuccess: (_, params) => {
+    onSuccess: async (updatedUser, params) => {
+      await setSessionUser(updatedUser);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.progress(params.userId) });
     },

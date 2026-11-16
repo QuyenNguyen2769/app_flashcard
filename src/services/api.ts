@@ -4,6 +4,7 @@ import { CardItem, Deck, Progress, User } from '@/types/flashcard';
 import { INITIAL_DECKS, INITIAL_USERS } from './mockData';
 import { isCardDueForReview } from './spacedRepetition';
 import { formatLocalDate, reviewCard } from '@/utils/spacedRepetition';
+import { calculateStreak } from '@/utils/streak';
 
 // ============================================================================
 // CẤU HÌNH AXIOS GỌI MOCKAPI.IO (Đáp ứng yêu cầu: "Dùng Axios để get API")
@@ -89,18 +90,20 @@ function normalizeDeck(raw: any, index = 0): Deck {
 
 // Chuẩn hóa dữ liệu User trả về từ MockAPI
 function normalizeUser(raw: any): User {
+  const progressHistory = Array.isArray(raw?.progressHistory)
+    ? raw.progressHistory
+    : INITIAL_USERS[0].progressHistory;
+  const computedStreak = calculateStreak(progressHistory, new Date());
   return {
     id: String(raw?.id ?? '1'),
     name: raw?.name || 'Sinh viên',
     email: raw?.email || 'sinhvien@gmail.com',
     password: raw?.password || '123456',
     avatar: raw?.avatar || 'https://i.pravatar.cc/150?img=11',
-    streak: typeof raw?.streak === 'number' ? raw.streak : 5,
+    streak: computedStreak,
     dailyGoal: typeof raw?.dailyGoal === 'number' ? raw.dailyGoal : 20,
-    todayStudied: typeof raw?.todayStudied === 'number' ? raw.todayStudied : 14,
-    progressHistory: Array.isArray(raw?.progressHistory)
-      ? raw.progressHistory
-      : INITIAL_USERS[0].progressHistory,
+    todayStudied: typeof raw?.todayStudied === 'number' ? raw.todayStudied : 0,
+    progressHistory,
   };
 }
 
@@ -245,12 +248,12 @@ export async function registerApi(payload: RegisterPayload): Promise<User> {
     email: payload.email.trim().toLowerCase(),
     password: payload.password,
     avatar: `https://i.pravatar.cc/150?u=${encodeURIComponent(payload.email.trim())}`,
-    streak: 1,
+    streak: 0,
     dailyGoal: 20,
     todayStudied: 0,
     progressHistory: [
       {
-        date: new Date().toISOString().split('T')[0],
+        date: formatLocalDate(new Date()),
         studiedCount: 0,
         quizScore: 0,
       },
@@ -502,30 +505,35 @@ export async function recordQuizResultApi(params: {
 }): Promise<User> {
   await ensureStorageLoaded();
   const todayStr = formatLocalDate(new Date());
-  const user = fallbackUsers.find((u) => u.id === params.userId) || fallbackUsers[0];
+  let user = fallbackUsers.find((u) => u.id === params.userId);
+  if (!user) {
+    const allUsers = await getUsersApi();
+    user = allUsers.find((u) => u.id === params.userId) || fallbackUsers[0];
+  }
 
-  const history = [...(user.progressHistory || [])];
+  const studiedAdded = Math.max(1, params.studiedCount ?? 1);
+  const history = (user.progressHistory || []).map((entry) => ({ ...entry }));
   const existingToday = history.find((h) => h.date === todayStr);
 
   if (existingToday) {
     existingToday.quizScore = Math.max(existingToday.quizScore, params.scorePercent);
-    if (params.studiedCount) {
-      existingToday.studiedCount += params.studiedCount;
-    }
+    existingToday.studiedCount += studiedAdded;
     existingToday.correct = (existingToday.correct ?? 0) + (params.correctCount ?? 0);
     existingToday.wrong = (existingToday.wrong ?? 0) + (params.wrongCount ?? 0);
   } else {
     history.push({
       date: todayStr,
-      studiedCount: params.studiedCount ?? 0,
+      studiedCount: studiedAdded,
       quizScore: params.scorePercent,
       correct: params.correctCount ?? 0,
       wrong: params.wrongCount ?? 0,
     });
   }
 
+  const newStreak = calculateStreak(history, new Date());
   const updatedUser: User = {
     ...user,
+    streak: newStreak,
     progressHistory: history,
   };
 
@@ -536,7 +544,7 @@ export async function recordQuizResultApi(params: {
   await syncProgressResource({
     userId: user.id,
     date: todayStr,
-    cardsStudied: params.studiedCount ?? 0,
+    cardsStudied: studiedAdded,
     correct: params.correctCount ?? 0,
     wrong: params.wrongCount ?? 0,
     quizScore: params.scorePercent,
@@ -556,7 +564,11 @@ export async function recordStudyProgressApi(params: {
 }): Promise<User> {
   await ensureStorageLoaded();
   const today = formatLocalDate(new Date());
-  const user = fallbackUsers.find((item) => item.id === params.userId);
+  let user = fallbackUsers.find((item) => item.id === params.userId);
+  if (!user) {
+    const allUsers = await getUsersApi();
+    user = allUsers.find((item) => item.id === params.userId);
+  }
   if (!user) {
     throw new Error('Không tìm thấy người dùng để lưu tiến độ học.');
   }
@@ -577,7 +589,12 @@ export async function recordStudyProgressApi(params: {
     });
   }
 
-  const updatedUser = { ...user, progressHistory: history };
+  const newStreak = calculateStreak(history, new Date());
+  const updatedUser: User = {
+    ...user,
+    streak: newStreak,
+    progressHistory: history,
+  };
   fallbackUsers = fallbackUsers.map((item) =>
     item.id === user.id ? updatedUser : item
   );
